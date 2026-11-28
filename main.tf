@@ -1,2 +1,151 @@
 # Root module: wires the submodules together based on the input switches.
-# Submodules are added phase by phase; see Plan.md.
+
+data "azurerm_client_config" "current" {}
+
+resource "random_string" "suffix" {
+  length  = 6
+  upper   = false
+  special = false
+  numeric = true
+}
+
+resource "azurerm_resource_group" "this" {
+  count = var.resource_group_name == null ? 1 : 0
+
+  name     = local.names.resource_group
+  location = var.location
+  tags     = local.tags
+}
+
+data "azurerm_resource_group" "existing" {
+  count = var.resource_group_name == null ? 0 : 1
+
+  name = var.resource_group_name
+}
+
+module "observability" {
+  source = "./modules/observability"
+
+  log_analytics_name          = local.names.log_analytics
+  application_insights_name   = local.names.application_insights
+  location                    = var.location
+  resource_group_name         = local.resource_group_name
+  enable_application_insights = var.enable_application_insights
+  tags                        = local.tags
+}
+
+module "registry" {
+  source = "./modules/registry"
+
+  name                = local.names.container_registry
+  location            = var.location
+  resource_group_name = local.resource_group_name
+  sku                 = local.acr_sku
+  tags                = local.tags
+}
+
+module "database" {
+  source = "./modules/database"
+
+  name                = local.names.postgres
+  location            = var.location
+  resource_group_name = local.resource_group_name
+  sku_name            = local.sku.postgres_sku
+  storage_mb          = local.sku.postgres_storage_mb
+  tags                = local.tags
+}
+
+module "storage" {
+  source = "./modules/storage"
+
+  name                = local.names.storage_account
+  location            = var.location
+  resource_group_name = local.resource_group_name
+  replication_type    = local.sku.storage_replication
+  tags                = local.tags
+}
+
+locals {
+  secret_values = merge(
+    { (local.kv_secret_names.postgres_password) = module.database.administrator_password },
+    var.enable_application_insights ? { (local.kv_secret_names.appinsights) = module.observability.application_insights_connection_string } : {},
+  )
+  secret_names = concat(
+    [local.kv_secret_names.postgres_password],
+    var.enable_application_insights ? [local.kv_secret_names.appinsights] : [],
+  )
+}
+
+module "secrets" {
+  source = "./modules/secrets"
+
+  name                     = local.names.key_vault
+  location                 = var.location
+  resource_group_name      = local.resource_group_name
+  tenant_id                = data.azurerm_client_config.current.tenant_id
+  sku_name                 = local.sku.key_vault_sku
+  purge_protection_enabled = local.sku.kv_purge_protection
+  deployer_object_id       = data.azurerm_client_config.current.object_id
+  secret_names             = local.secret_names
+  secret_values            = local.secret_values
+  tags                     = local.tags
+}
+
+module "identity" {
+  source = "./modules/identity"
+
+  name                         = local.names.identity
+  location                     = var.location
+  resource_group_name          = local.resource_group_name
+  acr_id                       = module.registry.id
+  key_vault_id                 = module.secrets.id
+  techdocs_container_id        = module.storage.container_id
+  resource_graph_reader_scopes = var.resource_graph_reader_scopes
+  tags                         = local.tags
+}
+
+locals {
+  # Backstage runtime contract (see README "Runtime contract").
+  app_env = {
+    POSTGRES_HOST            = module.database.fqdn
+    POSTGRES_PORT            = "5432"
+    POSTGRES_USER            = module.database.administrator_login
+    POSTGRES_DB              = module.database.database_name
+    TECHDOCS_STORAGE_ACCOUNT = module.storage.account_name
+    TECHDOCS_CONTAINER       = module.storage.container_name
+    AZURE_CLIENT_ID          = module.identity.client_id
+  }
+
+  app_secret_env = merge(
+    { POSTGRES_PASSWORD = module.secrets.secret_versionless_ids[local.kv_secret_names.postgres_password] },
+    var.enable_application_insights ? { APPLICATIONINSIGHTS_CONNECTION_STRING = module.secrets.secret_versionless_ids[local.kv_secret_names.appinsights] } : {},
+  )
+}
+
+module "compute" {
+  source = "./modules/compute-aca"
+
+  environment_name           = local.names.container_app_environment
+  app_name                   = local.names.container_app
+  location                   = var.location
+  resource_group_name        = local.resource_group_name
+  log_analytics_workspace_id = module.observability.log_analytics_workspace_id
+
+  identity_id     = module.identity.id
+  registry_server = module.registry.login_server
+  wait_for        = module.identity.role_assignments_ready
+
+  container_image   = var.container_image
+  target_port       = var.target_port
+  cpu               = local.sku.aca_cpu
+  memory            = local.sku.aca_memory
+  min_replicas      = local.sku.aca_min_replicas
+  max_replicas      = local.sku.aca_max_replicas
+  health_probes     = var.health_probes
+  allowed_ip_ranges = var.allowed_ip_ranges
+
+  env        = local.app_env
+  secret_env = local.app_secret_env
+
+  tags = local.tags
+}

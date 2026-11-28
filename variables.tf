@@ -1,0 +1,95 @@
+variable "name_prefix" {
+  description = "Short workload prefix used in every resource name, e.g. `bstg`. 2-10 lowercase alphanumerics, starting with a letter."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9]{1,9}$", var.name_prefix))
+    error_message = "name_prefix must be 2-10 lowercase alphanumeric characters and start with a letter."
+  }
+}
+
+variable "environment" {
+  description = "Environment name used in resource names and tags, e.g. `dev`, `prod`. 1-8 lowercase alphanumerics."
+  type        = string
+  default     = "dev"
+
+  validation {
+    condition     = can(regex("^[a-z0-9]{1,8}$", var.environment))
+    error_message = "environment must be 1-8 lowercase alphanumeric characters."
+  }
+}
+
+variable "location" {
+  description = "Azure region for all resources."
+  type        = string
+  default     = "uksouth"
+}
+
+variable "resource_group_name" {
+  description = "Existing resource group to deploy into. When null, the module creates `rg-<prefix>-<environment>`."
+  type        = string
+  default     = null
+}
+
+variable "sku_tier" {
+  description = "Size of the platform: `small` (dev/demo) or `standard` (production). Maps to Postgres, Container Apps, ACR and storage SKUs in locals.tf."
+  type        = string
+  default     = "small"
+
+  validation {
+    condition     = contains(["small", "standard"], var.sku_tier)
+    error_message = "sku_tier must be small or standard."
+  }
+}
+
+variable "container_image" {
+  description = "Full Backstage container image reference including tag or digest, e.g. `crexample.azurecr.io/backstage:1.2.3`. Defaults to the Container Apps hello-world image (which listens on port 80; set target_port and health_probes accordingly)."
+  type        = string
+  default     = "mcr.microsoft.com/k8se/quickstart:latest"
+}
+
+variable "target_port" {
+  description = "Port the container listens on. Backstage's backend listens on 7007."
+  type        = number
+  default     = 7007
+}
+
+variable "health_probes" {
+  description = "Container health probes. Paths default to Backstage's root health service endpoints."
+  type = object({
+    enabled               = optional(bool, true)
+    liveness_path         = optional(string, "/.backstage/health/v1/liveness")
+    readiness_path        = optional(string, "/.backstage/health/v1/readiness")
+    initial_delay_seconds = optional(number, 10)
+  })
+  default = {}
+}
+
+variable "allowed_ip_ranges" {
+  description = "Public mode: CIDR ranges allowed to reach the Backstage ingress. Empty allows the internet."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for c in var.allowed_ip_ranges : can(cidrhost(c, 0))])
+    error_message = "Every allowed_ip_ranges entry must be a CIDR, e.g. 203.0.113.10/32."
+  }
+}
+
+variable "resource_graph_reader_scopes" {
+  description = "Subscription (`/subscriptions/<id>`) or management group (`/providers/Microsoft.Management/managementGroups/<id>`) IDs on which the Backstage identity gets Reader, for Azure Resource Graph ingestion."
+  type        = list(string)
+  default     = []
+}
+
+variable "enable_application_insights" {
+  description = "Create a workspace-based Application Insights component and pass its connection string to the app as `APPLICATIONINSIGHTS_CONNECTION_STRING`."
+  type        = bool
+  default     = false
+}
+
+variable "tags" {
+  description = "Tags added to every taggable resource. The module always adds `managed-by`, `module` and `environment`."
+  type        = map(string)
+  default     = {}
+}

@@ -1,0 +1,54 @@
+output "backstage_url" {
+  description = "Base URL Backstage is served from."
+  value       = module.compute.base_url
+}
+
+output "container_app_name" {
+  description = "Name of the Backstage Container App."
+  value       = module.compute.app_name
+}
+
+output "container_app_environment_id" {
+  description = "Resource ID of the Container Apps environment."
+  value       = module.compute.environment_id
+}
+
+output "resource_group_name" {
+  description = "Resource group containing the platform."
+  value       = local.resource_group_name
+}
+
+output "managed_identity_client_id" {
+  description = "Client ID of the Backstage user-assigned managed identity (set as AZURE_CLIENT_ID in the app)."
+  value       = module.identity.client_id
+}
+
+output "managed_identity_principal_id" {
+  description = "Principal ID of the Backstage managed identity, for granting further roles."
+  value       = module.identity.principal_id
+}
+
+output "acr_login_server" {
+  description = "Login server of the container registry to push the Backstage image to."
+  value       = module.registry.login_server
+}
+
+output "key_vault_uri" {
+  description = "URI of the Key Vault holding Backstage secrets."
+  value       = module.secrets.vault_uri
+}
+
+output "techdocs_storage_account" {
+  description = "Name of the TechDocs storage account."
+  value       = module.storage.account_name
+}
+
+output "techdocs_container" {
+  description = "Name of the TechDocs blob container."
+  value       = module.storage.container_name
+}
+
+output "postgres_fqdn" {
+  description = "FQDN of the PostgreSQL Flexible Server."
+  value       = module.database.fqdn
+}

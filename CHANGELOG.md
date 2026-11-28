@@ -9,10 +9,22 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Features
 
+- **core:** public-mode platform: Log Analytics (+ optional App Insights),
+  ACR, Key Vault (RBAC), PostgreSQL Flexible Server with a `backstage`
+  database and generated admin password in Key Vault, TechDocs storage,
+  user-assigned identity with least-privilege role assignments, Container Apps
+  environment and app using managed-identity image pull and Key Vault
+  references.
+- **examples:** `examples/minimal` with the Container Apps hello-world image.
+- **tests:** unit tests (mocked providers) for naming, tags and the SKU map,
+  run on Terraform and OpenTofu.
 - **scaffold:** repository layout, provider pins, empty submodules, tflint,
   terraform-docs and pre-commit configuration, CI workflows.
 
 ### Documentation
 
+- ADR-0003 (workload-profiles Consumption environment), ADR-0004 (Key Vault
+  references; secrets in state), ADR-0005 (blocking checkov with reasoned
+  exceptions).
 - ADR-0001 "Record architecture decisions" and ADR-0002 "Plain azurerm
   resources over AVM".
