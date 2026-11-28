@@ -52,3 +52,18 @@ output "postgres_fqdn" {
   description = "FQDN of the PostgreSQL Flexible Server."
   value       = module.database.fqdn
 }
+
+output "entra_client_id" {
+  description = "Client ID of the Backstage Entra app registration, or null when SSO is disabled."
+  value       = try(module.entra[0].client_id, null)
+}
+
+output "entra_tenant_id" {
+  description = "Tenant ID of the Backstage Entra app registration, or null when SSO is disabled."
+  value       = try(module.entra[0].tenant_id, null)
+}
+
+output "entra_redirect_uri" {
+  description = "Redirect URI registered for the Backstage Microsoft auth provider, or null when SSO is disabled."
+  value       = var.enable_entra_sso ? "${module.compute.base_url}/api/auth/microsoft/handler/frame" : null
+}

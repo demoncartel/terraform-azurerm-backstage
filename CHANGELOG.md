@@ -9,6 +9,10 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Features
 
+- **entra:** app registration, service principal and rotating client secret
+  (stored in Key Vault) for the Backstage Microsoft auth provider, with
+  delegated Graph scopes, optional msgraph ingestion application permissions
+  and optional Terraform-granted admin consent.
 - **core:** public-mode platform: Log Analytics (+ optional App Insights),
   ACR, Key Vault (RBAC), PostgreSQL Flexible Server with a `backstage`
   database and generated admin password in Key Vault, TechDocs storage,
@@ -25,6 +29,6 @@ the "Unreleased" section are written by hand until the first release.
 
 - ADR-0003 (workload-profiles Consumption environment), ADR-0004 (Key Vault
   references; secrets in state), ADR-0005 (blocking checkov with reasoned
-  exceptions).
+  exceptions), ADR-0006 (app URL derived from the environment domain).
 - ADR-0001 "Record architecture decisions" and ADR-0002 "Plain azurerm
   resources over AVM".

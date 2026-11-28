@@ -65,13 +65,26 @@ module "storage" {
   tags                = local.tags
 }
 
+module "entra" {
+  source = "./modules/entra"
+  count  = var.enable_entra_sso ? 1 : 0
+
+  display_name             = "backstage-${local.base}"
+  base_url                 = module.compute.base_url
+  redirect_uri             = "${module.compute.base_url}/api/auth/microsoft/handler/frame"
+  enable_msgraph_ingestion = var.enable_msgraph_ingestion
+  grant_admin_consent      = var.entra_grant_admin_consent
+}
+
 locals {
   secret_values = merge(
     { (local.kv_secret_names.postgres_password) = module.database.administrator_password },
+    var.enable_entra_sso ? { (local.kv_secret_names.entra_client_secret) = module.entra[0].client_secret } : {},
     var.enable_application_insights ? { (local.kv_secret_names.appinsights) = module.observability.application_insights_connection_string } : {},
   )
   secret_names = concat(
     [local.kv_secret_names.postgres_password],
+    var.enable_entra_sso ? [local.kv_secret_names.entra_client_secret] : [],
     var.enable_application_insights ? [local.kv_secret_names.appinsights] : [],
   )
 }
@@ -106,7 +119,7 @@ module "identity" {
 
 locals {
   # Backstage runtime contract (see README "Runtime contract").
-  app_env = {
+  app_env = merge({
     POSTGRES_HOST            = module.database.fqdn
     POSTGRES_PORT            = "5432"
     POSTGRES_USER            = module.database.administrator_login
@@ -114,10 +127,14 @@ locals {
     TECHDOCS_STORAGE_ACCOUNT = module.storage.account_name
     TECHDOCS_CONTAINER       = module.storage.container_name
     AZURE_CLIENT_ID          = module.identity.client_id
-  }
+    }, var.enable_entra_sso ? {
+    AUTH_MICROSOFT_CLIENT_ID = module.entra[0].client_id
+    AUTH_MICROSOFT_TENANT_ID = module.entra[0].tenant_id
+  } : {})
 
   app_secret_env = merge(
     { POSTGRES_PASSWORD = module.secrets.secret_versionless_ids[local.kv_secret_names.postgres_password] },
+    var.enable_entra_sso ? { AUTH_MICROSOFT_CLIENT_SECRET = module.secrets.secret_versionless_ids[local.kv_secret_names.entra_client_secret] } : {},
     var.enable_application_insights ? { APPLICATIONINSIGHTS_CONNECTION_STRING = module.secrets.secret_versionless_ids[local.kv_secret_names.appinsights] } : {},
   )
 }

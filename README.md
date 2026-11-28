@@ -31,6 +31,7 @@ Log Analytics and an Entra ID app registration for SSO.
 |------|--------|---------|
 | <a name="module_compute"></a> [compute](#module\_compute) | ./modules/compute-aca | n/a |
 | <a name="module_database"></a> [database](#module\_database) | ./modules/database | n/a |
+| <a name="module_entra"></a> [entra](#module\_entra) | ./modules/entra | n/a |
 | <a name="module_identity"></a> [identity](#module\_identity) | ./modules/identity | n/a |
 | <a name="module_observability"></a> [observability](#module\_observability) | ./modules/observability | n/a |
 | <a name="module_registry"></a> [registry](#module\_registry) | ./modules/registry | n/a |
@@ -54,6 +55,9 @@ Log Analytics and an Entra ID app registration for SSO.
 | <a name="input_allowed_ip_ranges"></a> [allowed\_ip\_ranges](#input\_allowed\_ip\_ranges) | Public mode: CIDR ranges allowed to reach the Backstage ingress. Empty allows the internet. | `list(string)` | `[]` | no |
 | <a name="input_container_image"></a> [container\_image](#input\_container\_image) | Full Backstage container image reference including tag or digest, e.g. `crexample.azurecr.io/backstage:1.2.3`. Defaults to the Container Apps hello-world image (which listens on port 80; set target\_port and health\_probes accordingly). | `string` | `"mcr.microsoft.com/k8se/quickstart:latest"` | no |
 | <a name="input_enable_application_insights"></a> [enable\_application\_insights](#input\_enable\_application\_insights) | Create a workspace-based Application Insights component and pass its connection string to the app as `APPLICATIONINSIGHTS_CONNECTION_STRING`. | `bool` | `false` | no |
+| <a name="input_enable_entra_sso"></a> [enable\_entra\_sso](#input\_enable\_entra\_sso) | Create an Entra ID app registration for the Backstage Microsoft auth provider and pass its credentials to the app. | `bool` | `true` | no |
+| <a name="input_enable_msgraph_ingestion"></a> [enable\_msgraph\_ingestion](#input\_enable\_msgraph\_ingestion) | Add Microsoft Graph application permissions (User.Read.All, GroupMember.Read.All) for the msgraph catalog provider. Needs admin consent. | `bool` | `false` | no |
+| <a name="input_entra_grant_admin_consent"></a> [entra\_grant\_admin\_consent](#input\_entra\_grant\_admin\_consent) | Grant admin consent for the Graph permissions from Terraform. The deploying identity then needs Privileged Role Administrator; leave false to consent manually in the Entra portal. | `bool` | `false` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name used in resource names and tags, e.g. `dev`, `prod`. 1-8 lowercase alphanumerics. | `string` | `"dev"` | no |
 | <a name="input_health_probes"></a> [health\_probes](#input\_health\_probes) | Container health probes. Paths default to Backstage's root health service endpoints. | <pre>object({<br/>    enabled               = optional(bool, true)<br/>    liveness_path         = optional(string, "/.backstage/health/v1/liveness")<br/>    readiness_path        = optional(string, "/.backstage/health/v1/readiness")<br/>    initial_delay_seconds = optional(number, 10)<br/>  })</pre> | `{}` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for all resources. | `string` | `"uksouth"` | no |
@@ -71,6 +75,9 @@ Log Analytics and an Entra ID app registration for SSO.
 | <a name="output_backstage_url"></a> [backstage\_url](#output\_backstage\_url) | Base URL Backstage is served from. |
 | <a name="output_container_app_environment_id"></a> [container\_app\_environment\_id](#output\_container\_app\_environment\_id) | Resource ID of the Container Apps environment. |
 | <a name="output_container_app_name"></a> [container\_app\_name](#output\_container\_app\_name) | Name of the Backstage Container App. |
+| <a name="output_entra_client_id"></a> [entra\_client\_id](#output\_entra\_client\_id) | Client ID of the Backstage Entra app registration, or null when SSO is disabled. |
+| <a name="output_entra_redirect_uri"></a> [entra\_redirect\_uri](#output\_entra\_redirect\_uri) | Redirect URI registered for the Backstage Microsoft auth provider, or null when SSO is disabled. |
+| <a name="output_entra_tenant_id"></a> [entra\_tenant\_id](#output\_entra\_tenant\_id) | Tenant ID of the Backstage Entra app registration, or null when SSO is disabled. |
 | <a name="output_key_vault_uri"></a> [key\_vault\_uri](#output\_key\_vault\_uri) | URI of the Key Vault holding Backstage secrets. |
 | <a name="output_managed_identity_client_id"></a> [managed\_identity\_client\_id](#output\_managed\_identity\_client\_id) | Client ID of the Backstage user-assigned managed identity (set as AZURE\_CLIENT\_ID in the app). |
 | <a name="output_managed_identity_principal_id"></a> [managed\_identity\_principal\_id](#output\_managed\_identity\_principal\_id) | Principal ID of the Backstage managed identity, for granting further roles. |

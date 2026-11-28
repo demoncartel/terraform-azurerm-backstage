@@ -68,7 +68,8 @@ locals {
   # Key Vault secrets
   # ---------------------------------------------------------------------------
   kv_secret_names = {
-    postgres_password = "postgres-admin-password"
-    appinsights       = "applicationinsights-connection-string"
+    postgres_password   = "postgres-admin-password"
+    appinsights         = "applicationinsights-connection-string"
+    entra_client_secret = "entra-client-secret"
   }
 }

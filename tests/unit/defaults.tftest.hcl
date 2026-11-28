@@ -1,7 +1,6 @@
 # Unit tests: no Azure access. azurerm/azuread/time are mocked; random is real.
 
 mock_provider "azurerm" {
-  # Realistic IDs so azurerm ID validation passes with `command = apply`.
   mock_data "azurerm_client_config" {
     defaults = {
       tenant_id       = "00000000-0000-0000-0000-000000000001"
@@ -169,8 +168,63 @@ mock_provider "azurerm" {
   }
 }
 
-mock_provider "azuread" {}
-mock_provider "time" {}
+mock_provider "azuread" {
+  mock_data "azuread_client_config" {
+    defaults = {
+      tenant_id = "00000000-0000-0000-0000-000000000001"
+      object_id = "00000000-0000-0000-0000-000000000002"
+    }
+  }
+
+  mock_data "azuread_application_published_app_ids" {
+    defaults = {
+      result = {
+        MicrosoftGraph = "00000003-0000-0000-c000-000000000000"
+      }
+    }
+  }
+
+  mock_data "azuread_service_principal" {
+    defaults = {
+      object_id = "00000000-0000-0000-0000-0000000000aa"
+      oauth2_permission_scope_ids = {
+        openid         = "37f7f235-527c-4136-accd-4a02d197296e"
+        profile        = "14dad69e-099b-42c9-810b-d002981feec1"
+        email          = "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0"
+        offline_access = "7427e0e9-2fba-42fe-b0c0-848c9e6a8182"
+        "User.Read"    = "e1fe6dd8-ba31-4d61-89e7-88639da4683d"
+      }
+      app_role_ids = {
+        "User.Read.All"        = "df021288-bdef-4463-88db-98f22de89214"
+        "GroupMember.Read.All" = "98830695-27a2-44f7-8c18-0c3ebc9698f6"
+      }
+    }
+  }
+
+  mock_resource "azuread_application" {
+    defaults = {
+      id        = "/applications/00000000-0000-0000-0000-0000000000b1"
+      object_id = "00000000-0000-0000-0000-0000000000b1"
+      client_id = "00000000-0000-0000-0000-0000000000b2"
+    }
+  }
+
+  mock_resource "azuread_service_principal" {
+    defaults = {
+      object_id = "00000000-0000-0000-0000-0000000000b3"
+    }
+  }
+}
+
+mock_provider "time" {
+  mock_resource "time_rotating" {
+    defaults = {
+      id               = "2026-01-01T00:00:00Z"
+      rfc3339          = "2026-01-01T00:00:00Z"
+      rotation_rfc3339 = "2026-06-30T00:00:00Z"
+    }
+  }
+}
 
 variables {
   name_prefix = "bstg"

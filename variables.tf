@@ -93,3 +93,26 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "enable_entra_sso" {
+  description = "Create an Entra ID app registration for the Backstage Microsoft auth provider and pass its credentials to the app."
+  type        = bool
+  default     = true
+}
+
+variable "enable_msgraph_ingestion" {
+  description = "Add Microsoft Graph application permissions (User.Read.All, GroupMember.Read.All) for the msgraph catalog provider. Needs admin consent."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_msgraph_ingestion || var.enable_entra_sso
+    error_message = "enable_msgraph_ingestion requires enable_entra_sso = true."
+  }
+}
+
+variable "entra_grant_admin_consent" {
+  description = "Grant admin consent for the Graph permissions from Terraform. The deploying identity then needs Privileged Role Administrator; leave false to consent manually in the Entra portal."
+  type        = bool
+  default     = false
+}
