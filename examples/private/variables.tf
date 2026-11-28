@@ -15,3 +15,9 @@ variable "deployer_ip_ranges" {
   type        = list(string)
   default     = []
 }
+
+variable "enable_front_door" {
+  description = "Expose the app publicly through Front Door Premium + WAF."
+  type        = bool
+  default     = false
+}

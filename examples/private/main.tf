@@ -1,7 +1,7 @@
 # Enterprise shape: everything on a VNet with no public data-plane endpoints.
 # The app is reachable only from inside the VNet (or anything peered to it):
 # use a jump box / Bastion, a peered hub network, or Front Door Premium with a
-# private link origin (enable_front_door in the edge phase).
+# private link origin (enable_front_door).
 
 provider "azurerm" {
   features {
@@ -25,6 +25,9 @@ module "backstage" {
   network_mode = "private"
 
   vnet_address_space = ["10.60.0.0/16"]
+
+  # Option 2 for reaching the app: Front Door Premium + WAF over Private Link.
+  enable_front_door = var.enable_front_door
 
   # Terraform writes secrets to Key Vault. If it runs outside the VNet (e.g. a
   # GitHub-hosted runner), list its egress IP here; otherwise leave empty.

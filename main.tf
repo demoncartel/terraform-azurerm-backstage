@@ -219,10 +219,30 @@ module "compute" {
   health_probes     = var.health_probes
   allowed_ip_ranges = local.private ? [] : var.allowed_ip_ranges
 
-  custom_domain = var.custom_domain
+  # With Front Door, the custom domain and public URL live on Front Door.
+  custom_domain     = var.enable_front_door ? null : var.custom_domain
+  base_url_override = var.enable_front_door ? module.edge[0].base_url : null
 
   env        = local.app_env
   secret_env = local.app_secret_env
+
+  tags = local.tags
+}
+
+module "edge" {
+  source = "./modules/edge"
+  count  = var.enable_front_door ? 1 : 0
+
+  profile_name        = local.names.front_door_profile
+  endpoint_name       = local.names.front_door_endpoint
+  waf_policy_name     = local.names.waf_policy
+  resource_group_name = local.resource_group_name
+  location            = var.location
+
+  container_app_environment_id = module.compute.environment_id
+  origin_host_name             = module.compute.default_fqdn
+  health_probe_path            = var.health_probes.enabled ? var.health_probes.readiness_path : "/"
+  custom_domain_hostname       = try(var.custom_domain.hostname, null)
 
   tags = local.tags
 }

@@ -9,6 +9,9 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Features
 
+- **edge:** optional Front Door Premium (`enable_front_door`) with a WAF
+  policy in Prevention mode, a Private Link origin to the internal Container
+  Apps environment and a custom domain with a managed certificate.
 - **network:** `network_mode = "private"`: VNet with NSG-protected subnets,
   internal Container Apps environment with private DNS, VNet-integrated
   Postgres, and private endpoints for Key Vault, storage and ACR (Premium)
@@ -42,6 +45,6 @@ the "Unreleased" section are written by hand until the first release.
 - ADR-0003 (workload-profiles Consumption environment), ADR-0004 (Key Vault
   references; secrets in state), ADR-0005 (blocking checkov with reasoned
   exceptions), ADR-0006 (app URL derived from the environment domain), ADR-0007 (private
-  network shape).
+  network shape), ADR-0008 (Front Door Private Link edge).
 - ADR-0001 "Record architecture decisions" and ADR-0002 "Plain azurerm
   resources over AVM".

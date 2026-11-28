@@ -180,6 +180,17 @@ mock_provider "azurerm" {
       id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-mock/providers/Microsoft.Network/networkSecurityGroups/nsg-mock"
     }
   }
+  mock_resource "azurerm_cdn_frontdoor_security_policy" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-mock/providers/Microsoft.Cdn/profiles/afd-mock/securityPolicies/sp-mock"
+    }
+  }
+
+  mock_resource "azurerm_cdn_frontdoor_custom_domain_association" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-mock/providers/Microsoft.Cdn/profiles/afd-mock/associations/assoc-mock"
+    }
+  }
 }
 
 mock_provider "azuread" {

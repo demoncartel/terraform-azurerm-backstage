@@ -23,6 +23,7 @@ The app's URL resolves only inside the VNet. Two options:
 1. **Jump box.** Add a small VM (or Azure Bastion plus a VM) in a new subnet
    of the VNet, or in a peered hub network linked to the environment's private
    DNS zone, and browse to `backstage_url` from there.
-2. **Front Door Premium.** Enable the module's edge option. Front Door reaches
+2. **Front Door Premium.** Set `enable_front_door = true`. Front Door reaches
    the internal environment over Private Link, and users reach Front Door
-   through its WAF.
+   through its WAF. Approve the pending Private Link connection after the
+   first apply (see the root README, "Front Door").

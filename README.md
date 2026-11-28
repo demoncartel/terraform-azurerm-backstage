@@ -230,6 +230,32 @@ certificate and pass `certificate_id`; the binding is then fully managed.
 `APP_BASE_URL`, `BACKEND_BASE_URL` and the Entra redirect URI switch to the
 custom hostname.
 
+## Front Door
+
+`enable_front_door = true` (requires `network_mode = "private"`) adds Azure
+Front Door Premium with a WAF policy in **Prevention** mode (Microsoft Default
+Rule Set 2.1 and Bot Manager 1.1). Its origin reaches the internal Container
+Apps environment over **Private Link**, so the app has no public ingress of
+its own. `APP_BASE_URL`, `BACKEND_BASE_URL` and the Entra redirect URI use the
+Front Door hostname, or `custom_domain` when set.
+
+After the first apply, **approve the Private Link connection** that Front
+Door requested on the Container Apps environment. Until then Front Door
+returns errors:
+
+```sh
+az network private-endpoint-connection list --id "$(terraform output -raw container_app_environment_id)" \
+  --query "[?properties.privateLinkServiceConnectionState.status=='Pending'].id" -o tsv |
+  xargs -r -n1 az network private-endpoint-connection approve --description "Front Door" --id
+```
+
+With `custom_domain`, Front Door issues a managed certificate. Create:
+
+- `CNAME <hostname>` → `front_door_endpoint_host_name`
+- `TXT _dnsauth.<hostname>` → `front_door_custom_domain_validation_token`
+
+`custom_domain.certificate_id` is ignored when Front Door is enabled.
+
 ## Development
 
 ```sh
@@ -269,6 +295,7 @@ OIDC, runs `tests/e2e` and destroys it.
 |------|--------|---------|
 | <a name="module_compute"></a> [compute](#module\_compute) | ./modules/compute-aca | n/a |
 | <a name="module_database"></a> [database](#module\_database) | ./modules/database | n/a |
+| <a name="module_edge"></a> [edge](#module\_edge) | ./modules/edge | n/a |
 | <a name="module_entra"></a> [entra](#module\_entra) | ./modules/entra | n/a |
 | <a name="module_identity"></a> [identity](#module\_identity) | ./modules/identity | n/a |
 | <a name="module_network"></a> [network](#module\_network) | ./modules/network | n/a |
@@ -299,6 +326,7 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="input_deployer_ip_ranges"></a> [deployer\_ip\_ranges](#input\_deployer\_ip\_ranges) | Private mode only: public IP ranges of the machine running Terraform, allowed through the Key Vault firewall so it can write secrets. Leave empty when Terraform runs inside (or peered to) the VNet. | `list(string)` | `[]` | no |
 | <a name="input_enable_application_insights"></a> [enable\_application\_insights](#input\_enable\_application\_insights) | Create a workspace-based Application Insights component and pass its connection string to the app as `APPLICATIONINSIGHTS_CONNECTION_STRING`. | `bool` | `false` | no |
 | <a name="input_enable_entra_sso"></a> [enable\_entra\_sso](#input\_enable\_entra\_sso) | Create an Entra ID app registration for the Backstage Microsoft auth provider and pass its credentials to the app. | `bool` | `true` | no |
+| <a name="input_enable_front_door"></a> [enable\_front\_door](#input\_enable\_front\_door) | Put Azure Front Door Premium with a WAF policy (Prevention mode) in front of the app, reaching the internal Container Apps environment over Private Link. Requires network\_mode = "private". custom\_domain is then served by Front Door. | `bool` | `false` | no |
 | <a name="input_enable_msgraph_ingestion"></a> [enable\_msgraph\_ingestion](#input\_enable\_msgraph\_ingestion) | Add Microsoft Graph application permissions (User.Read.All, GroupMember.Read.All) for the msgraph catalog provider. Needs admin consent. | `bool` | `false` | no |
 | <a name="input_entra_grant_admin_consent"></a> [entra\_grant\_admin\_consent](#input\_entra\_grant\_admin\_consent) | Grant admin consent for the Graph permissions from Terraform. The deploying identity then needs Privileged Role Administrator; leave false to consent manually in the Entra portal. | `bool` | `false` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name used in resource names and tags, e.g. `dev`, `prod`. 1-8 lowercase alphanumerics. | `string` | `"dev"` | no |
@@ -325,6 +353,8 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="output_entra_client_id"></a> [entra\_client\_id](#output\_entra\_client\_id) | Client ID of the Backstage Entra app registration, or null when SSO is disabled. |
 | <a name="output_entra_redirect_uri"></a> [entra\_redirect\_uri](#output\_entra\_redirect\_uri) | Redirect URI registered for the Backstage Microsoft auth provider, or null when SSO is disabled. |
 | <a name="output_entra_tenant_id"></a> [entra\_tenant\_id](#output\_entra\_tenant\_id) | Tenant ID of the Backstage Entra app registration, or null when SSO is disabled. |
+| <a name="output_front_door_custom_domain_validation_token"></a> [front\_door\_custom\_domain\_validation\_token](#output\_front\_door\_custom\_domain\_validation\_token) | Value for the `_dnsauth.<hostname>` TXT record that validates custom\_domain on Front Door, or null. |
+| <a name="output_front_door_endpoint_host_name"></a> [front\_door\_endpoint\_host\_name](#output\_front\_door\_endpoint\_host\_name) | Front Door endpoint hostname (*.azurefd.net), or null when Front Door is disabled. Point a custom domain CNAME here. |
 | <a name="output_key_vault_uri"></a> [key\_vault\_uri](#output\_key\_vault\_uri) | URI of the Key Vault holding Backstage secrets. |
 | <a name="output_managed_identity_client_id"></a> [managed\_identity\_client\_id](#output\_managed\_identity\_client\_id) | Client ID of the Backstage user-assigned managed identity (set as AZURE\_CLIENT\_ID in the app). |
 | <a name="output_managed_identity_principal_id"></a> [managed\_identity\_principal\_id](#output\_managed\_identity\_principal\_id) | Principal ID of the Backstage managed identity, for granting further roles. |

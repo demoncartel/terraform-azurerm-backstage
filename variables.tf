@@ -196,3 +196,14 @@ variable "deployer_ip_ranges" {
     error_message = "Every deployer_ip_ranges entry must be a CIDR."
   }
 }
+
+variable "enable_front_door" {
+  description = "Put Azure Front Door Premium with a WAF policy (Prevention mode) in front of the app, reaching the internal Container Apps environment over Private Link. Requires network_mode = \"private\". custom_domain is then served by Front Door."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enable_front_door || var.network_mode == "private"
+    error_message = "enable_front_door requires network_mode = \"private\"."
+  }
+}

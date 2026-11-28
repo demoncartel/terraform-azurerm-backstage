@@ -88,3 +88,13 @@ output "private_endpoints_subnet_id" {
   description = "Private-endpoint subnet (private mode), or null. Useful for jump boxes or extra endpoints."
   value       = try(module.network[0].private_endpoints_subnet_id, null)
 }
+
+output "front_door_endpoint_host_name" {
+  description = "Front Door endpoint hostname (*.azurefd.net), or null when Front Door is disabled. Point a custom domain CNAME here."
+  value       = try(module.edge[0].endpoint_host_name, null)
+}
+
+output "front_door_custom_domain_validation_token" {
+  description = "Value for the `_dnsauth.<hostname>` TXT record that validates custom_domain on Front Door, or null."
+  value       = try(module.edge[0].custom_domain_validation_token, null)
+}
