@@ -32,3 +32,14 @@ output "base_url" {
   description = "Base URL Backstage is served from."
   value       = local.base_url
 }
+
+output "custom_domain_verification_id" {
+  description = "Value for the asuid.<hostname> TXT record that proves custom domain ownership."
+  value       = azurerm_container_app.this.custom_domain_verification_id
+  sensitive   = true
+}
+
+output "managed_certificate_id" {
+  description = "ID of the managed certificate for the custom domain, or null."
+  value       = try(azurerm_container_app_environment_managed_certificate.this[0].id, null)
+}

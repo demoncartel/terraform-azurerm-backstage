@@ -9,6 +9,11 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Features
 
+- **runtime:** complete Backstage runtime contract, `app_env` and `app_secrets`
+  passthrough (secrets via Key Vault references), overridable health probes
+  (defaulting to `/.backstage/health/v1/{liveness,readiness}`) and
+  `custom_domain` with managed or bring-your-own certificates.
+- **tests:** `tests/e2e` deploys `examples/minimal` and checks for HTTP 200.
 - **entra:** app registration, service principal and rotating client secret
   (stored in Key Vault) for the Backstage Microsoft auth provider, with
   delegated Graph scopes, optional msgraph ingestion application permissions
@@ -27,6 +32,8 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Documentation
 
+- README: runtime contract, "Building your Backstage image for this module"
+  with `app-config.production.yaml`, Entra SSO and custom domains.
 - ADR-0003 (workload-profiles Consumption environment), ADR-0004 (Key Vault
   references; secrets in state), ADR-0005 (blocking checkov with reasoned
   exceptions), ADR-0006 (app URL derived from the environment domain).

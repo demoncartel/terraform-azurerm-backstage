@@ -116,3 +116,50 @@ variable "entra_grant_admin_consent" {
   type        = bool
   default     = false
 }
+
+variable "custom_domain" {
+  description = "Custom hostname for Backstage, e.g. `backstage.example.com`. `certificate_id` is an existing Container Apps environment certificate; when null a free managed certificate is requested (see README \"Custom domains\")."
+  type = object({
+    hostname       = string
+    certificate_id = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.custom_domain == null || can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$", var.custom_domain.hostname))
+    error_message = "custom_domain.hostname must be a lowercase fully qualified hostname without scheme or path."
+  }
+}
+
+variable "app_env" {
+  description = "Extra non-secret environment variables for the Backstage container. Cannot override the module's runtime contract variables."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k in keys(var.app_env) : can(regex("^[A-Za-z_][A-Za-z0-9_]*$", k))])
+    error_message = "app_env keys must be valid environment variable names."
+  }
+
+  validation {
+    condition = length(setintersection(keys(var.app_env), [
+      "POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB",
+      "AUTH_MICROSOFT_CLIENT_ID", "AUTH_MICROSOFT_TENANT_ID", "AUTH_MICROSOFT_CLIENT_SECRET",
+      "TECHDOCS_STORAGE_ACCOUNT", "TECHDOCS_CONTAINER", "AZURE_CLIENT_ID",
+      "APP_BASE_URL", "BACKEND_BASE_URL", "APPLICATIONINSIGHTS_CONNECTION_STRING",
+    ])) == 0
+    error_message = "app_env cannot override variables set by the module (see README \"Runtime contract\")."
+  }
+}
+
+variable "app_secrets" {
+  description = "Extra secret environment variables, e.g. `{ GITHUB_TOKEN = \"...\" }`. Each is stored in Key Vault as `app-<name>` and referenced by the container; values are also in Terraform state."
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+
+  validation {
+    condition     = alltrue([for k in keys(var.app_secrets) : can(regex("^[A-Z_][A-Z0-9_]*$", k))])
+    error_message = "app_secrets keys must be UPPER_SNAKE_CASE environment variable names."
+  }
+}

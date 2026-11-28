@@ -22,7 +22,9 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | Name | Type |
 |------|------|
 | [azurerm_container_app.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app) | resource |
+| [azurerm_container_app_custom_domain.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_custom_domain) | resource |
 | [azurerm_container_app_environment.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_environment) | resource |
+| [azurerm_container_app_environment_managed_certificate.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_environment_managed_certificate) | resource |
 | [terraform_data.wait_for_identity](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
 ### Inputs
@@ -44,6 +46,7 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Resource group to deploy into. | `string` | n/a | yes |
 | <a name="input_allowed_ip_ranges"></a> [allowed\_ip\_ranges](#input\_allowed\_ip\_ranges) | CIDR ranges allowed to reach ingress. Empty allows all. | `list(string)` | `[]` | no |
 | <a name="input_base_url_override"></a> [base\_url\_override](#input\_base\_url\_override) | Public base URL (scheme + host, no trailing slash) when the app is served from a custom domain or Front Door. | `string` | `null` | no |
+| <a name="input_custom_domain"></a> [custom\_domain](#input\_custom\_domain) | Custom hostname bound directly to the Container App. certificate\_id is an existing Container Apps environment certificate; when null a managed certificate is requested. | <pre>object({<br/>    hostname       = string<br/>    certificate_id = optional(string)<br/>  })</pre> | `null` | no |
 | <a name="input_env"></a> [env](#input\_env) | Plain (non-secret) environment variables. APP\_BASE\_URL and BACKEND\_BASE\_URL are added by this module. | `map(string)` | `{}` | no |
 | <a name="input_infrastructure_subnet_id"></a> [infrastructure\_subnet\_id](#input\_infrastructure\_subnet\_id) | Subnet delegated to Microsoft.App/environments. Null for a Microsoft-managed network (public mode). | `string` | `null` | no |
 | <a name="input_internal_load_balancer_enabled"></a> [internal\_load\_balancer\_enabled](#input\_internal\_load\_balancer\_enabled) | Make the environment internal-only. Only used with infrastructure\_subnet\_id. | `bool` | `false` | no |
@@ -60,8 +63,10 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="output_app_id"></a> [app\_id](#output\_app\_id) | Resource ID of the Container App. |
 | <a name="output_app_name"></a> [app\_name](#output\_app\_name) | Name of the Container App. |
 | <a name="output_base_url"></a> [base\_url](#output\_base\_url) | Base URL Backstage is served from. |
+| <a name="output_custom_domain_verification_id"></a> [custom\_domain\_verification\_id](#output\_custom\_domain\_verification\_id) | Value for the asuid.<hostname> TXT record that proves custom domain ownership. |
 | <a name="output_default_fqdn"></a> [default\_fqdn](#output\_default\_fqdn) | Default FQDN of the app, derived from the environment. |
 | <a name="output_environment_default_domain"></a> [environment\_default\_domain](#output\_environment\_default\_domain) | Default domain of the Container Apps environment. |
 | <a name="output_environment_id"></a> [environment\_id](#output\_environment\_id) | Resource ID of the Container Apps environment. |
 | <a name="output_environment_static_ip_address"></a> [environment\_static\_ip\_address](#output\_environment\_static\_ip\_address) | Static IP of the environment (private IP for internal environments). |
+| <a name="output_managed_certificate_id"></a> [managed\_certificate\_id](#output\_managed\_certificate\_id) | ID of the managed certificate for the custom domain, or null. |
 <!-- END_TF_DOCS -->

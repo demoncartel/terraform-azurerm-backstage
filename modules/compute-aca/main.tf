@@ -4,7 +4,11 @@ locals {
   # the VNet). Computing it from the environment, not the app, lets callers
   # derive URLs such as Entra redirect URIs before the app exists.
   default_fqdn = "${var.app_name}.${azurerm_container_app_environment.this.default_domain}"
-  base_url     = coalesce(var.base_url_override, "https://${local.default_fqdn}")
+  base_url = coalesce(
+    var.base_url_override,
+    var.custom_domain == null ? null : "https://${var.custom_domain.hostname}",
+    "https://${local.default_fqdn}",
+  )
 
   env = merge(var.env, {
     APP_BASE_URL     = local.base_url
@@ -173,4 +177,38 @@ resource "azurerm_container_app" "this" {
   }
 
   depends_on = [terraform_data.wait_for_identity]
+}
+
+# -----------------------------------------------------------------------------
+# Custom domain (only when Front Door is not in front of the app).
+# Prerequisites in DNS, before apply:
+#   CNAME <hostname>       -> <default_fqdn>
+#   TXT   asuid.<hostname> -> <custom_domain_verification_id> (output)
+# -----------------------------------------------------------------------------
+resource "azurerm_container_app_custom_domain" "this" {
+  count = var.custom_domain == null ? 0 : 1
+
+  name             = var.custom_domain.hostname
+  container_app_id = azurerm_container_app.this.id
+
+  container_app_environment_certificate_id = var.custom_domain.certificate_id
+  certificate_binding_type                 = var.custom_domain.certificate_id == null ? null : "SniEnabled"
+
+  lifecycle {
+    # With a managed certificate the binding is completed outside Terraform
+    # (see README "Custom domains"); do not undo it on the next apply.
+    ignore_changes = [certificate_binding_type, container_app_environment_certificate_id]
+  }
+}
+
+resource "azurerm_container_app_environment_managed_certificate" "this" {
+  count = var.custom_domain != null && try(var.custom_domain.certificate_id, null) == null ? 1 : 0
+
+  name                         = replace(var.custom_domain.hostname, ".", "-")
+  container_app_environment_id = azurerm_container_app_environment.this.id
+  subject_name                 = var.custom_domain.hostname
+  domain_control_validation    = "CNAME"
+  tags                         = var.tags
+
+  depends_on = [azurerm_container_app_custom_domain.this]
 }

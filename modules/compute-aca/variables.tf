@@ -127,3 +127,12 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "custom_domain" {
+  description = "Custom hostname bound directly to the Container App. certificate_id is an existing Container Apps environment certificate; when null a managed certificate is requested."
+  type = object({
+    hostname       = string
+    certificate_id = optional(string)
+  })
+  default = null
+}

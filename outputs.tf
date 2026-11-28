@@ -67,3 +67,14 @@ output "entra_redirect_uri" {
   description = "Redirect URI registered for the Backstage Microsoft auth provider, or null when SSO is disabled."
   value       = var.enable_entra_sso ? "${module.compute.base_url}/api/auth/microsoft/handler/frame" : null
 }
+
+output "custom_domain_verification_id" {
+  description = "Value for the `asuid.<hostname>` TXT record required before binding custom_domain."
+  value       = module.compute.custom_domain_verification_id
+  sensitive   = true
+}
+
+output "container_app_default_fqdn" {
+  description = "Default FQDN of the Container App; point a custom domain CNAME here."
+  value       = module.compute.default_fqdn
+}

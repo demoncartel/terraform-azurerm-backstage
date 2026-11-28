@@ -77,15 +77,23 @@ module "entra" {
 }
 
 locals {
+  # app_secrets keys are not secret; only the values are.
+  app_secret_keys = nonsensitive(toset(keys(var.app_secrets)))
+  app_secret_kv_names = {
+    for k in local.app_secret_keys : k => "app-${lower(replace(k, "_", "-"))}"
+  }
+
   secret_values = merge(
     { (local.kv_secret_names.postgres_password) = module.database.administrator_password },
     var.enable_entra_sso ? { (local.kv_secret_names.entra_client_secret) = module.entra[0].client_secret } : {},
     var.enable_application_insights ? { (local.kv_secret_names.appinsights) = module.observability.application_insights_connection_string } : {},
+    { for k, name in local.app_secret_kv_names : name => var.app_secrets[k] },
   )
   secret_names = concat(
     [local.kv_secret_names.postgres_password],
     var.enable_entra_sso ? [local.kv_secret_names.entra_client_secret] : [],
     var.enable_application_insights ? [local.kv_secret_names.appinsights] : [],
+    values(local.app_secret_kv_names),
   )
 }
 
@@ -119,7 +127,7 @@ module "identity" {
 
 locals {
   # Backstage runtime contract (see README "Runtime contract").
-  app_env = merge({
+  app_env = merge(var.app_env, {
     POSTGRES_HOST            = module.database.fqdn
     POSTGRES_PORT            = "5432"
     POSTGRES_USER            = module.database.administrator_login
@@ -136,6 +144,7 @@ locals {
     { POSTGRES_PASSWORD = module.secrets.secret_versionless_ids[local.kv_secret_names.postgres_password] },
     var.enable_entra_sso ? { AUTH_MICROSOFT_CLIENT_SECRET = module.secrets.secret_versionless_ids[local.kv_secret_names.entra_client_secret] } : {},
     var.enable_application_insights ? { APPLICATIONINSIGHTS_CONNECTION_STRING = module.secrets.secret_versionless_ids[local.kv_secret_names.appinsights] } : {},
+    { for k, name in local.app_secret_kv_names : k => module.secrets.secret_versionless_ids[name] },
   )
 }
 
@@ -160,6 +169,8 @@ module "compute" {
   max_replicas      = local.sku.aca_max_replicas
   health_probes     = var.health_probes
   allowed_ip_ranges = var.allowed_ip_ranges
+
+  custom_domain = var.custom_domain
 
   env        = local.app_env
   secret_env = local.app_secret_env
