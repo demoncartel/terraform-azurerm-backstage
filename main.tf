@@ -80,6 +80,9 @@ module "database" {
   sku_name            = local.sku.postgres_sku
   storage_mb          = local.sku.postgres_storage_mb
 
+  high_availability_enabled = var.postgres_high_availability
+  backup_retention_days     = var.postgres_backup_retention_days
+
   vnet_integration_enabled = local.private
   delegated_subnet_id      = local.private ? local.network.postgres_subnet_id : null
   private_dns_zone_id      = local.private ? local.network.private_dns_zone_ids["postgres"] : null

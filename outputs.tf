@@ -98,3 +98,8 @@ output "front_door_custom_domain_validation_token" {
   description = "Value for the `_dnsauth.<hostname>` TXT record that validates custom_domain on Front Door, or null."
   value       = try(module.edge[0].custom_domain_validation_token, null)
 }
+
+output "log_analytics_workspace_id" {
+  description = "Resource ID of the Log Analytics workspace receiving logs and metrics."
+  value       = module.observability.log_analytics_workspace_id
+}

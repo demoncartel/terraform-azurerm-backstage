@@ -40,5 +40,6 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | Name | Description |
 |------|-------------|
 | <a name="output_application_insights_connection_string"></a> [application\_insights\_connection\_string](#output\_application\_insights\_connection\_string) | Application Insights connection string, or null when disabled. |
+| <a name="output_application_insights_id"></a> [application\_insights\_id](#output\_application\_insights\_id) | Resource ID of Application Insights, or null when disabled. |
 | <a name="output_log_analytics_workspace_id"></a> [log\_analytics\_workspace\_id](#output\_log\_analytics\_workspace\_id) | Resource ID of the Log Analytics workspace. |
 <!-- END_TF_DOCS -->

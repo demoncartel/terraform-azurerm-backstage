@@ -35,3 +35,8 @@ output "subnet_prefixes" {
   description = "Address prefixes of the module's subnets."
   value       = local.subnets
 }
+
+output "network_security_group_ids" {
+  description = "NSG IDs keyed by subnet (aca, psql, pe)."
+  value       = { for k, n in azurerm_network_security_group.this : k => n.id }
+}

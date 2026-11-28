@@ -45,6 +45,7 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | Name | Description |
 |------|-------------|
 | <a name="output_aca_subnet_id"></a> [aca\_subnet\_id](#output\_aca\_subnet\_id) | Subnet delegated to Container Apps. |
+| <a name="output_network_security_group_ids"></a> [network\_security\_group\_ids](#output\_network\_security\_group\_ids) | NSG IDs keyed by subnet (aca, psql, pe). |
 | <a name="output_postgres_subnet_id"></a> [postgres\_subnet\_id](#output\_postgres\_subnet\_id) | Subnet delegated to PostgreSQL Flexible Server. |
 | <a name="output_private_dns_zone_ids"></a> [private\_dns\_zone\_ids](#output\_private\_dns\_zone\_ids) | Private DNS zone IDs keyed by key\_vault, blob, acr and postgres. Known only once the zones are linked to the VNet. |
 | <a name="output_private_endpoints_subnet_id"></a> [private\_endpoints\_subnet\_id](#output\_private\_endpoints\_subnet\_id) | Subnet for private endpoints. |

@@ -256,6 +256,18 @@ With `custom_domain`, Front Door issues a managed certificate. Create:
 
 `custom_domain.certificate_id` is ignored when Front Door is enabled.
 
+## Hardening
+
+- **Diagnostics** (`enable_diagnostic_settings`, default on): logs and metrics
+  from every supporting resource go to the module's Log Analytics workspace.
+- **Locks** (`enable_resource_locks`, default off): `CanNotDelete` on Postgres,
+  Key Vault, storage and ACR. Turn them off and apply before destroying.
+- **Postgres**: `postgres_high_availability` (zone-redundant; `standard` tier
+  only) and `postgres_backup_retention_days` (7-35).
+- **Key Vault** purge protection is on for the `standard` tier.
+
+See [UPGRADING.md](UPGRADING.md) for changes that replace resources.
+
 ## Development
 
 ```sh
@@ -308,6 +320,8 @@ OIDC, runs `tests/e2e` and destroys it.
 
 | Name | Type |
 |------|------|
+| [azurerm_management_lock.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/management_lock) | resource |
+| [azurerm_monitor_diagnostic_setting.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/monitor_diagnostic_setting) | resource |
 | [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group) | resource |
 | [random_string.suffix](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/string) | resource |
 | [azurerm_client_config.current](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/client_config) | data source |
@@ -325,14 +339,18 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="input_custom_domain"></a> [custom\_domain](#input\_custom\_domain) | Custom hostname for Backstage, e.g. `backstage.example.com`. `certificate_id` is an existing Container Apps environment certificate; when null a free managed certificate is requested (see README "Custom domains"). | <pre>object({<br/>    hostname       = string<br/>    certificate_id = optional(string)<br/>  })</pre> | `null` | no |
 | <a name="input_deployer_ip_ranges"></a> [deployer\_ip\_ranges](#input\_deployer\_ip\_ranges) | Private mode only: public IP ranges of the machine running Terraform, allowed through the Key Vault firewall so it can write secrets. Leave empty when Terraform runs inside (or peered to) the VNet. | `list(string)` | `[]` | no |
 | <a name="input_enable_application_insights"></a> [enable\_application\_insights](#input\_enable\_application\_insights) | Create a workspace-based Application Insights component and pass its connection string to the app as `APPLICATIONINSIGHTS_CONNECTION_STRING`. | `bool` | `false` | no |
+| <a name="input_enable_diagnostic_settings"></a> [enable\_diagnostic\_settings](#input\_enable\_diagnostic\_settings) | Send resource logs and metrics to the module's Log Analytics workspace from every resource that supports diagnostic settings. | `bool` | `true` | no |
 | <a name="input_enable_entra_sso"></a> [enable\_entra\_sso](#input\_enable\_entra\_sso) | Create an Entra ID app registration for the Backstage Microsoft auth provider and pass its credentials to the app. | `bool` | `true` | no |
 | <a name="input_enable_front_door"></a> [enable\_front\_door](#input\_enable\_front\_door) | Put Azure Front Door Premium with a WAF policy (Prevention mode) in front of the app, reaching the internal Container Apps environment over Private Link. Requires network\_mode = "private". custom\_domain is then served by Front Door. | `bool` | `false` | no |
 | <a name="input_enable_msgraph_ingestion"></a> [enable\_msgraph\_ingestion](#input\_enable\_msgraph\_ingestion) | Add Microsoft Graph application permissions (User.Read.All, GroupMember.Read.All) for the msgraph catalog provider. Needs admin consent. | `bool` | `false` | no |
+| <a name="input_enable_resource_locks"></a> [enable\_resource\_locks](#input\_enable\_resource\_locks) | Add CanNotDelete management locks to the resources that hold data or identity (Postgres, Key Vault, storage, registry). Remove the locks (set false and apply) before destroying. | `bool` | `false` | no |
 | <a name="input_entra_grant_admin_consent"></a> [entra\_grant\_admin\_consent](#input\_entra\_grant\_admin\_consent) | Grant admin consent for the Graph permissions from Terraform. The deploying identity then needs Privileged Role Administrator; leave false to consent manually in the Entra portal. | `bool` | `false` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name used in resource names and tags, e.g. `dev`, `prod`. 1-8 lowercase alphanumerics. | `string` | `"dev"` | no |
 | <a name="input_health_probes"></a> [health\_probes](#input\_health\_probes) | Container health probes. Paths default to Backstage's root health service endpoints. | <pre>object({<br/>    enabled               = optional(bool, true)<br/>    liveness_path         = optional(string, "/.backstage/health/v1/liveness")<br/>    readiness_path        = optional(string, "/.backstage/health/v1/readiness")<br/>    initial_delay_seconds = optional(number, 10)<br/>  })</pre> | `{}` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for all resources. | `string` | `"uksouth"` | no |
 | <a name="input_network_mode"></a> [network\_mode](#input\_network\_mode) | `public`: public endpoints with RBAC and optional IP allow-lists (demo/dev). `private`: VNet, internal Container Apps environment, VNet-integrated Postgres and private endpoints for Key Vault, storage and ACR (enterprise). | `string` | `"public"` | no |
+| <a name="input_postgres_backup_retention_days"></a> [postgres\_backup\_retention\_days](#input\_postgres\_backup\_retention\_days) | PostgreSQL point-in-time-restore backup retention in days (7-35). | `number` | `7` | no |
+| <a name="input_postgres_high_availability"></a> [postgres\_high\_availability](#input\_postgres\_high\_availability) | Enable zone-redundant high availability for PostgreSQL (standby in another zone). Requires sku\_tier = "standard"; Burstable SKUs do not support HA. | `bool` | `false` | no |
 | <a name="input_resource_graph_reader_scopes"></a> [resource\_graph\_reader\_scopes](#input\_resource\_graph\_reader\_scopes) | Subscription (`/subscriptions/<id>`) or management group (`/providers/Microsoft.Management/managementGroups/<id>`) IDs on which the Backstage identity gets Reader, for Azure Resource Graph ingestion. | `list(string)` | `[]` | no |
 | <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Existing resource group to deploy into. When null, the module creates `rg-<prefix>-<environment>`. | `string` | `null` | no |
 | <a name="input_sku_tier"></a> [sku\_tier](#input\_sku\_tier) | Size of the platform: `small` (dev/demo) or `standard` (production). Maps to Postgres, Container Apps, ACR and storage SKUs in locals.tf. | `string` | `"small"` | no |
@@ -356,6 +374,7 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="output_front_door_custom_domain_validation_token"></a> [front\_door\_custom\_domain\_validation\_token](#output\_front\_door\_custom\_domain\_validation\_token) | Value for the `_dnsauth.<hostname>` TXT record that validates custom\_domain on Front Door, or null. |
 | <a name="output_front_door_endpoint_host_name"></a> [front\_door\_endpoint\_host\_name](#output\_front\_door\_endpoint\_host\_name) | Front Door endpoint hostname (*.azurefd.net), or null when Front Door is disabled. Point a custom domain CNAME here. |
 | <a name="output_key_vault_uri"></a> [key\_vault\_uri](#output\_key\_vault\_uri) | URI of the Key Vault holding Backstage secrets. |
+| <a name="output_log_analytics_workspace_id"></a> [log\_analytics\_workspace\_id](#output\_log\_analytics\_workspace\_id) | Resource ID of the Log Analytics workspace receiving logs and metrics. |
 | <a name="output_managed_identity_client_id"></a> [managed\_identity\_client\_id](#output\_managed\_identity\_client\_id) | Client ID of the Backstage user-assigned managed identity (set as AZURE\_CLIENT\_ID in the app). |
 | <a name="output_managed_identity_principal_id"></a> [managed\_identity\_principal\_id](#output\_managed\_identity\_principal\_id) | Principal ID of the Backstage managed identity, for granting further roles. |
 | <a name="output_postgres_fqdn"></a> [postgres\_fqdn](#output\_postgres\_fqdn) | FQDN of the PostgreSQL Flexible Server. |

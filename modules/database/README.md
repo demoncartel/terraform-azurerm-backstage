@@ -40,6 +40,7 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="input_backup_retention_days"></a> [backup\_retention\_days](#input\_backup\_retention\_days) | Backup retention in days (7-35). | `number` | `7` | no |
 | <a name="input_database_name"></a> [database\_name](#input\_database\_name) | Name of the database to create for Backstage. | `string` | `"backstage"` | no |
 | <a name="input_delegated_subnet_id"></a> [delegated\_subnet\_id](#input\_delegated\_subnet\_id) | Subnet delegated to Microsoft.DBforPostgreSQL/flexibleServers for VNet integration. Used when vnet\_integration\_enabled is true. | `string` | `null` | no |
+| <a name="input_high_availability_enabled"></a> [high\_availability\_enabled](#input\_high\_availability\_enabled) | Enable zone-redundant high availability. Not supported on Burstable SKUs. | `bool` | `false` | no |
 | <a name="input_postgres_version"></a> [postgres\_version](#input\_postgres\_version) | PostgreSQL major version. | `string` | `"16"` | no |
 | <a name="input_private_dns_zone_id"></a> [private\_dns\_zone\_id](#input\_private\_dns\_zone\_id) | Private DNS zone (ending in .postgres.database.azure.com) linked to the VNet. Used when vnet\_integration\_enabled is true. | `string` | `null` | no |
 | <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Allow access over the public endpoint. | `bool` | `true` | no |

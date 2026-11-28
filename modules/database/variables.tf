@@ -84,3 +84,9 @@ variable "private_dns_zone_id" {
   default     = null
 
 }
+
+variable "high_availability_enabled" {
+  description = "Enable zone-redundant high availability. Not supported on Burstable SKUs."
+  type        = bool
+  default     = false
+}

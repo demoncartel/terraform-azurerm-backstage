@@ -8,3 +8,8 @@ output "application_insights_connection_string" {
   value       = try(azurerm_application_insights.this[0].connection_string, null)
   sensitive   = true
 }
+
+output "application_insights_id" {
+  description = "Resource ID of Application Insights, or null when disabled."
+  value       = try(azurerm_application_insights.this[0].id, null)
+}

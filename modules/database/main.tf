@@ -27,6 +27,14 @@ resource "azurerm_postgresql_flexible_server" "this" {
   delegated_subnet_id           = var.vnet_integration_enabled ? var.delegated_subnet_id : null
   private_dns_zone_id           = var.vnet_integration_enabled ? var.private_dns_zone_id : null
 
+  dynamic "high_availability" {
+    for_each = var.high_availability_enabled ? [1] : []
+
+    content {
+      mode = "ZoneRedundant"
+    }
+  }
+
   authentication {
     password_auth_enabled         = true
     active_directory_auth_enabled = false
@@ -35,8 +43,8 @@ resource "azurerm_postgresql_flexible_server" "this" {
   tags = var.tags
 
   lifecycle {
-    # Azure picks the zone at creation and may swap primary/standby on failover.
-    ignore_changes = [zone]
+    # Azure picks the zones at creation and may swap primary/standby on failover.
+    ignore_changes = [zone, high_availability[0].standby_availability_zone]
   }
 }
 

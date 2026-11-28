@@ -9,6 +9,9 @@ the "Unreleased" section are written by hand until the first release.
 
 ### Features
 
+- **hardening:** diagnostic settings to Log Analytics on every supporting
+  resource, optional `CanNotDelete` locks, Postgres zone-redundant HA and
+  backup retention inputs.
 - **edge:** optional Front Door Premium (`enable_front_door`) with a WAF
   policy in Prevention mode, a Private Link origin to the internal Container
   Apps environment and a custom domain with a managed certificate.
@@ -45,6 +48,7 @@ the "Unreleased" section are written by hand until the first release.
 - ADR-0003 (workload-profiles Consumption environment), ADR-0004 (Key Vault
   references; secrets in state), ADR-0005 (blocking checkov with reasoned
   exceptions), ADR-0006 (app URL derived from the environment domain), ADR-0007 (private
-  network shape), ADR-0008 (Front Door Private Link edge).
+  network shape), ADR-0008 (Front Door Private Link edge), ADR-0009 (diagnostics and
+  locks), and an upgrade guide (`UPGRADING.md`).
 - ADR-0001 "Record architecture decisions" and ADR-0002 "Plain azurerm
   resources over AVM".
