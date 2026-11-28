@@ -1,0 +1,49 @@
+name: e2e
+
+# Manual end-to-end run against a real Azure subscription.
+# Requires a federated credential (OIDC) on an Entra app registration whose
+# subject matches this repository's `e2e` environment, and these repository
+# variables (not secrets; none of them are sensitive):
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+on:
+  workflow_dispatch:
+    inputs:
+      example:
+        description: Example to deploy
+        type: choice
+        options: [minimal]
+        default: minimal
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    environment: e2e
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_name_prefix: e2e${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+          terraform_wrapper: false
+      - name: terraform test (apply, assert, destroy)
+        run: |
+          terraform init -input=false
+          terraform test -test-directory=tests/e2e -verbose

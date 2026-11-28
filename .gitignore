@@ -42,3 +42,6 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Lock files: this is a reusable module, consumers own their lock file
+.terraform.lock.hcl
