@@ -212,3 +212,37 @@ resource "azurerm_container_app_environment_managed_certificate" "this" {
 
   depends_on = [azurerm_container_app_custom_domain.this]
 }
+
+# -----------------------------------------------------------------------------
+# Internal environment: resolve "*.<default domain>" to the environment's
+# private IP inside the VNet.
+# -----------------------------------------------------------------------------
+resource "azurerm_private_dns_zone" "environment" {
+  count = var.private_dns_enabled ? 1 : 0
+
+  name                = azurerm_container_app_environment.this.default_domain
+  resource_group_name = var.resource_group_name
+  tags                = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "environment" {
+  count = var.private_dns_enabled ? 1 : 0
+
+  name                  = "link-cae"
+  resource_group_name   = var.resource_group_name
+  private_dns_zone_name = azurerm_private_dns_zone.environment[0].name
+  virtual_network_id    = var.private_dns_vnet_id
+  registration_enabled  = false
+  tags                  = var.tags
+}
+
+resource "azurerm_private_dns_a_record" "environment" {
+  for_each = var.private_dns_enabled ? toset(["*", "@"]) : toset([])
+
+  name                = each.value
+  zone_name           = azurerm_private_dns_zone.environment[0].name
+  resource_group_name = var.resource_group_name
+  ttl                 = 300
+  records             = [azurerm_container_app_environment.this.static_ip_address]
+  tags                = var.tags
+}

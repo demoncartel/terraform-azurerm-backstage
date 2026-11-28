@@ -23,3 +23,8 @@ output "database_name" {
   description = "Name of the Backstage database."
   value       = azurerm_postgresql_flexible_server_database.backstage.name
 }
+
+output "public_network_access_enabled" {
+  description = "Whether the public endpoint is enabled."
+  value       = azurerm_postgresql_flexible_server.this.public_network_access_enabled
+}

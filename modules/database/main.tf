@@ -23,7 +23,9 @@ resource "azurerm_postgresql_flexible_server" "this" {
   backup_retention_days        = var.backup_retention_days
   geo_redundant_backup_enabled = false
 
-  public_network_access_enabled = var.public_network_access_enabled
+  public_network_access_enabled = var.vnet_integration_enabled ? false : var.public_network_access_enabled
+  delegated_subnet_id           = var.vnet_integration_enabled ? var.delegated_subnet_id : null
+  private_dns_zone_id           = var.vnet_integration_enabled ? var.private_dns_zone_id : null
 
   authentication {
     password_auth_enabled         = true
@@ -48,7 +50,7 @@ resource "azurerm_postgresql_flexible_server_database" "backstage" {
 # Public mode only: Container Apps on the Consumption plan has no fixed egress
 # IP, so allow traffic from Azure services. Access is still password + TLS.
 resource "azurerm_postgresql_flexible_server_firewall_rule" "azure_services" {
-  count = var.public_network_access_enabled && var.allow_azure_services ? 1 : 0
+  count = !var.vnet_integration_enabled && var.public_network_access_enabled && var.allow_azure_services ? 1 : 0
 
   name             = "AllowAllAzureServicesAndResourcesWithinAzureIps"
   server_id        = azurerm_postgresql_flexible_server.this.id

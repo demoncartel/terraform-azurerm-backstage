@@ -34,3 +34,12 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "private_endpoint" {
+  description = "Create a private endpoint in this subnet, registered in this private DNS zone. Null for none."
+  type = object({
+    subnet_id           = string
+    private_dns_zone_id = string
+  })
+  default = null
+}

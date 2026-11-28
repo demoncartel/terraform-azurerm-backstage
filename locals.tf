@@ -15,6 +15,7 @@ locals {
     log_analytics             = "log-${local.base}"
     application_insights      = "appi-${local.base}"
     identity                  = "id-${local.base}"
+    virtual_network           = "vnet-${local.base}"
     container_app_environment = "cae-${local.base}"
     container_app             = "ca-${local.base}"
     postgres                  = "psql-${local.base}-${local.suffix}"
@@ -54,7 +55,9 @@ locals {
   }
 
   sku     = local.sku_map[var.sku_tier]
-  acr_sku = local.sku.acr_sku
+  private = var.network_mode == "private"
+  # Private endpoints on ACR need the Premium SKU.
+  acr_sku = local.private ? "Premium" : local.sku.acr_sku
 
   tags = merge(var.tags, {
     managed-by  = "terraform"

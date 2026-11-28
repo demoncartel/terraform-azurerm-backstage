@@ -25,6 +25,9 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | [azurerm_container_app_custom_domain.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_custom_domain) | resource |
 | [azurerm_container_app_environment.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_environment) | resource |
 | [azurerm_container_app_environment_managed_certificate.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app_environment_managed_certificate) | resource |
+| [azurerm_private_dns_a_record.environment](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/private_dns_a_record) | resource |
+| [azurerm_private_dns_zone.environment](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/private_dns_zone) | resource |
+| [azurerm_private_dns_zone_virtual_network_link.environment](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/private_dns_zone_virtual_network_link) | resource |
 | [terraform_data.wait_for_identity](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
 ### Inputs
@@ -50,6 +53,8 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="input_env"></a> [env](#input\_env) | Plain (non-secret) environment variables. APP\_BASE\_URL and BACKEND\_BASE\_URL are added by this module. | `map(string)` | `{}` | no |
 | <a name="input_infrastructure_subnet_id"></a> [infrastructure\_subnet\_id](#input\_infrastructure\_subnet\_id) | Subnet delegated to Microsoft.App/environments. Null for a Microsoft-managed network (public mode). | `string` | `null` | no |
 | <a name="input_internal_load_balancer_enabled"></a> [internal\_load\_balancer\_enabled](#input\_internal\_load\_balancer\_enabled) | Make the environment internal-only. Only used with infrastructure\_subnet\_id. | `bool` | `false` | no |
+| <a name="input_private_dns_enabled"></a> [private\_dns\_enabled](#input\_private\_dns\_enabled) | Create a private DNS zone for the environment's default domain, linked to private\_dns\_vnet\_id. Use with internal environments. | `bool` | `false` | no |
+| <a name="input_private_dns_vnet_id"></a> [private\_dns\_vnet\_id](#input\_private\_dns\_vnet\_id) | VNet to link the environment's private DNS zone to. Required when private\_dns\_enabled is true. | `string` | `null` | no |
 | <a name="input_secret_env"></a> [secret\_env](#input\_secret\_env) | Environment variables sourced from Key Vault: env var name => versionless Key Vault secret ID. | `map(string)` | `{}` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to every resource. | `map(string)` | `{}` | no |
 | <a name="input_target_port"></a> [target\_port](#input\_target\_port) | Port the container listens on. | `number` | `7007` | no |

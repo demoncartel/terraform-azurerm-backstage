@@ -15,8 +15,9 @@ features outside v1 scope (customer-managed keys, geo-replication).
 ## Decision
 
 Checkov stays a blocking CI check. Every exception is listed in
-`.checkov.yaml` with a one-line reason. Public-mode exceptions are reviewed in
-Phase 4, when private mode lands.
+`.checkov.yaml` with a one-line reason. Public-mode exceptions were reviewed when private mode landed (ADR-0007).
+Because checkov cannot evaluate the `network_mode` conditionals, private
+mode's "no public access" guarantee is asserted by unit tests instead.
 
 ## Consequences
 

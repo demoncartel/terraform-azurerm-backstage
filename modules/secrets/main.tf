@@ -45,3 +45,26 @@ resource "azurerm_key_vault_secret" "this" {
 
   depends_on = [time_sleep.rbac_propagation]
 }
+
+resource "azurerm_private_endpoint" "this" {
+  count = var.private_endpoint == null ? 0 : 1
+
+  name                          = "pe-${var.name}"
+  location                      = var.location
+  resource_group_name           = var.resource_group_name
+  subnet_id                     = var.private_endpoint.subnet_id
+  custom_network_interface_name = "nic-pe-${var.name}"
+  tags                          = var.tags
+
+  private_service_connection {
+    name                           = "psc-${var.name}"
+    private_connection_resource_id = azurerm_key_vault.this.id
+    subresource_names              = ["vault"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "default"
+    private_dns_zone_ids = [var.private_endpoint.private_dns_zone_id]
+  }
+}

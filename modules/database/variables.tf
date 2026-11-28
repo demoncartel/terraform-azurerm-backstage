@@ -65,3 +65,22 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "vnet_integration_enabled" {
+  description = "Integrate the server into delegated_subnet_id with private DNS, disabling its public endpoint."
+  type        = bool
+  default     = false
+}
+
+variable "delegated_subnet_id" {
+  description = "Subnet delegated to Microsoft.DBforPostgreSQL/flexibleServers for VNet integration. Used when vnet_integration_enabled is true."
+  type        = string
+  default     = null
+}
+
+variable "private_dns_zone_id" {
+  description = "Private DNS zone (ending in .postgres.database.azure.com) linked to the VNet. Used when vnet_integration_enabled is true."
+  type        = string
+  default     = null
+
+}

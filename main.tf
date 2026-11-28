@@ -23,6 +23,29 @@ data "azurerm_resource_group" "existing" {
   name = var.resource_group_name
 }
 
+module "network" {
+  source = "./modules/network"
+  count  = local.private ? 1 : 0
+
+  name                           = local.names.virtual_network
+  location                       = var.location
+  resource_group_name            = local.resource_group_name
+  address_space                  = var.vnet_address_space
+  postgres_private_dns_zone_name = "${local.base}.private.postgres.database.azure.com"
+  tags                           = local.tags
+}
+
+locals {
+  network = local.private ? module.network[0] : null
+
+  private_endpoint = {
+    for k in ["key_vault", "blob", "acr"] : k => local.private ? {
+      subnet_id           = local.network.private_endpoints_subnet_id
+      private_dns_zone_id = local.network.private_dns_zone_ids[k]
+    } : null
+  }
+}
+
 module "observability" {
   source = "./modules/observability"
 
@@ -41,7 +64,11 @@ module "registry" {
   location            = var.location
   resource_group_name = local.resource_group_name
   sku                 = local.acr_sku
-  tags                = local.tags
+
+  public_network_access_enabled = !local.private
+  private_endpoint              = local.private_endpoint.acr
+
+  tags = local.tags
 }
 
 module "database" {
@@ -52,7 +79,12 @@ module "database" {
   resource_group_name = local.resource_group_name
   sku_name            = local.sku.postgres_sku
   storage_mb          = local.sku.postgres_storage_mb
-  tags                = local.tags
+
+  vnet_integration_enabled = local.private
+  delegated_subnet_id      = local.private ? local.network.postgres_subnet_id : null
+  private_dns_zone_id      = local.private ? local.network.private_dns_zone_ids["postgres"] : null
+
+  tags = local.tags
 }
 
 module "storage" {
@@ -62,7 +94,11 @@ module "storage" {
   location            = var.location
   resource_group_name = local.resource_group_name
   replication_type    = local.sku.storage_replication
-  tags                = local.tags
+
+  public_network_access_enabled = !local.private
+  private_endpoint              = local.private_endpoint.blob
+
+  tags = local.tags
 }
 
 module "entra" {
@@ -107,9 +143,16 @@ module "secrets" {
   sku_name                 = local.sku.key_vault_sku
   purge_protection_enabled = local.sku.kv_purge_protection
   deployer_object_id       = data.azurerm_client_config.current.object_id
-  secret_names             = local.secret_names
-  secret_values            = local.secret_values
-  tags                     = local.tags
+
+  # Private mode: no public endpoint, unless the deployer needs a hole in the
+  # firewall to write secrets from outside the VNet.
+  public_network_access_enabled = !local.private || length(var.deployer_ip_ranges) > 0
+  allowed_ip_ranges             = local.private ? var.deployer_ip_ranges : []
+  private_endpoint              = local.private_endpoint.key_vault
+
+  secret_names  = local.secret_names
+  secret_values = local.secret_values
+  tags          = local.tags
 }
 
 module "identity" {
@@ -157,6 +200,12 @@ module "compute" {
   resource_group_name        = local.resource_group_name
   log_analytics_workspace_id = module.observability.log_analytics_workspace_id
 
+  infrastructure_subnet_id       = local.private ? local.network.aca_subnet_id : null
+  internal_load_balancer_enabled = local.private
+  zone_redundancy_enabled        = local.private && var.sku_tier == "standard"
+  private_dns_enabled            = local.private
+  private_dns_vnet_id            = local.private ? local.network.vnet_id : null
+
   identity_id     = module.identity.id
   registry_server = module.registry.login_server
   wait_for        = module.identity.role_assignments_ready
@@ -168,7 +217,7 @@ module "compute" {
   min_replicas      = local.sku.aca_min_replicas
   max_replicas      = local.sku.aca_max_replicas
   health_probes     = var.health_probes
-  allowed_ip_ranges = var.allowed_ip_ranges
+  allowed_ip_ranges = local.private ? [] : var.allowed_ip_ranges
 
   custom_domain = var.custom_domain
 

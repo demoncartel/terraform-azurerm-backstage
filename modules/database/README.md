@@ -39,10 +39,13 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="input_allow_azure_services"></a> [allow\_azure\_services](#input\_allow\_azure\_services) | In public mode, add the firewall rule that allows connections from Azure services. | `bool` | `true` | no |
 | <a name="input_backup_retention_days"></a> [backup\_retention\_days](#input\_backup\_retention\_days) | Backup retention in days (7-35). | `number` | `7` | no |
 | <a name="input_database_name"></a> [database\_name](#input\_database\_name) | Name of the database to create for Backstage. | `string` | `"backstage"` | no |
+| <a name="input_delegated_subnet_id"></a> [delegated\_subnet\_id](#input\_delegated\_subnet\_id) | Subnet delegated to Microsoft.DBforPostgreSQL/flexibleServers for VNet integration. Used when vnet\_integration\_enabled is true. | `string` | `null` | no |
 | <a name="input_postgres_version"></a> [postgres\_version](#input\_postgres\_version) | PostgreSQL major version. | `string` | `"16"` | no |
+| <a name="input_private_dns_zone_id"></a> [private\_dns\_zone\_id](#input\_private\_dns\_zone\_id) | Private DNS zone (ending in .postgres.database.azure.com) linked to the VNet. Used when vnet\_integration\_enabled is true. | `string` | `null` | no |
 | <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Allow access over the public endpoint. | `bool` | `true` | no |
 | <a name="input_storage_mb"></a> [storage\_mb](#input\_storage\_mb) | Storage size in MB. | `number` | `32768` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to every resource. | `map(string)` | `{}` | no |
+| <a name="input_vnet_integration_enabled"></a> [vnet\_integration\_enabled](#input\_vnet\_integration\_enabled) | Integrate the server into delegated\_subnet\_id with private DNS, disabling its public endpoint. | `bool` | `false` | no |
 
 ### Outputs
 
@@ -53,4 +56,5 @@ Submodule of `terraform-azurerm-backstage`. Not intended to be called directly.
 | <a name="output_database_name"></a> [database\_name](#output\_database\_name) | Name of the Backstage database. |
 | <a name="output_fqdn"></a> [fqdn](#output\_fqdn) | FQDN of the server. |
 | <a name="output_id"></a> [id](#output\_id) | Resource ID of the server. |
+| <a name="output_public_network_access_enabled"></a> [public\_network\_access\_enabled](#output\_public\_network\_access\_enabled) | Whether the public endpoint is enabled. |
 <!-- END_TF_DOCS -->

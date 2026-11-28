@@ -271,6 +271,7 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="module_database"></a> [database](#module\_database) | ./modules/database | n/a |
 | <a name="module_entra"></a> [entra](#module\_entra) | ./modules/entra | n/a |
 | <a name="module_identity"></a> [identity](#module\_identity) | ./modules/identity | n/a |
+| <a name="module_network"></a> [network](#module\_network) | ./modules/network | n/a |
 | <a name="module_observability"></a> [observability](#module\_observability) | ./modules/observability | n/a |
 | <a name="module_registry"></a> [registry](#module\_registry) | ./modules/registry | n/a |
 | <a name="module_secrets"></a> [secrets](#module\_secrets) | ./modules/secrets | n/a |
@@ -295,6 +296,7 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="input_app_secrets"></a> [app\_secrets](#input\_app\_secrets) | Extra secret environment variables, e.g. `{ GITHUB_TOKEN = "..." }`. Each is stored in Key Vault as `app-<name>` and referenced by the container; values are also in Terraform state. | `map(string)` | `{}` | no |
 | <a name="input_container_image"></a> [container\_image](#input\_container\_image) | Full Backstage container image reference including tag or digest, e.g. `crexample.azurecr.io/backstage:1.2.3`. Defaults to the Container Apps hello-world image (which listens on port 80; set target\_port and health\_probes accordingly). | `string` | `"mcr.microsoft.com/k8se/quickstart:latest"` | no |
 | <a name="input_custom_domain"></a> [custom\_domain](#input\_custom\_domain) | Custom hostname for Backstage, e.g. `backstage.example.com`. `certificate_id` is an existing Container Apps environment certificate; when null a free managed certificate is requested (see README "Custom domains"). | <pre>object({<br/>    hostname       = string<br/>    certificate_id = optional(string)<br/>  })</pre> | `null` | no |
+| <a name="input_deployer_ip_ranges"></a> [deployer\_ip\_ranges](#input\_deployer\_ip\_ranges) | Private mode only: public IP ranges of the machine running Terraform, allowed through the Key Vault firewall so it can write secrets. Leave empty when Terraform runs inside (or peered to) the VNet. | `list(string)` | `[]` | no |
 | <a name="input_enable_application_insights"></a> [enable\_application\_insights](#input\_enable\_application\_insights) | Create a workspace-based Application Insights component and pass its connection string to the app as `APPLICATIONINSIGHTS_CONNECTION_STRING`. | `bool` | `false` | no |
 | <a name="input_enable_entra_sso"></a> [enable\_entra\_sso](#input\_enable\_entra\_sso) | Create an Entra ID app registration for the Backstage Microsoft auth provider and pass its credentials to the app. | `bool` | `true` | no |
 | <a name="input_enable_msgraph_ingestion"></a> [enable\_msgraph\_ingestion](#input\_enable\_msgraph\_ingestion) | Add Microsoft Graph application permissions (User.Read.All, GroupMember.Read.All) for the msgraph catalog provider. Needs admin consent. | `bool` | `false` | no |
@@ -302,11 +304,13 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name used in resource names and tags, e.g. `dev`, `prod`. 1-8 lowercase alphanumerics. | `string` | `"dev"` | no |
 | <a name="input_health_probes"></a> [health\_probes](#input\_health\_probes) | Container health probes. Paths default to Backstage's root health service endpoints. | <pre>object({<br/>    enabled               = optional(bool, true)<br/>    liveness_path         = optional(string, "/.backstage/health/v1/liveness")<br/>    readiness_path        = optional(string, "/.backstage/health/v1/readiness")<br/>    initial_delay_seconds = optional(number, 10)<br/>  })</pre> | `{}` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for all resources. | `string` | `"uksouth"` | no |
+| <a name="input_network_mode"></a> [network\_mode](#input\_network\_mode) | `public`: public endpoints with RBAC and optional IP allow-lists (demo/dev). `private`: VNet, internal Container Apps environment, VNet-integrated Postgres and private endpoints for Key Vault, storage and ACR (enterprise). | `string` | `"public"` | no |
 | <a name="input_resource_graph_reader_scopes"></a> [resource\_graph\_reader\_scopes](#input\_resource\_graph\_reader\_scopes) | Subscription (`/subscriptions/<id>`) or management group (`/providers/Microsoft.Management/managementGroups/<id>`) IDs on which the Backstage identity gets Reader, for Azure Resource Graph ingestion. | `list(string)` | `[]` | no |
 | <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Existing resource group to deploy into. When null, the module creates `rg-<prefix>-<environment>`. | `string` | `null` | no |
 | <a name="input_sku_tier"></a> [sku\_tier](#input\_sku\_tier) | Size of the platform: `small` (dev/demo) or `standard` (production). Maps to Postgres, Container Apps, ACR and storage SKUs in locals.tf. | `string` | `"small"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags added to every taggable resource. The module always adds `managed-by`, `module` and `environment`. | `map(string)` | `{}` | no |
 | <a name="input_target_port"></a> [target\_port](#input\_target\_port) | Port the container listens on. Backstage's backend listens on 7007. | `number` | `7007` | no |
+| <a name="input_vnet_address_space"></a> [vnet\_address\_space](#input\_vnet\_address\_space) | Private mode only: VNet address space. Subnets are carved from the first entry, which must be /22 or larger. | `list(string)` | <pre>[<br/>  "10.60.0.0/16"<br/>]</pre> | no |
 
 ### Outputs
 
@@ -325,7 +329,9 @@ OIDC, runs `tests/e2e` and destroys it.
 | <a name="output_managed_identity_client_id"></a> [managed\_identity\_client\_id](#output\_managed\_identity\_client\_id) | Client ID of the Backstage user-assigned managed identity (set as AZURE\_CLIENT\_ID in the app). |
 | <a name="output_managed_identity_principal_id"></a> [managed\_identity\_principal\_id](#output\_managed\_identity\_principal\_id) | Principal ID of the Backstage managed identity, for granting further roles. |
 | <a name="output_postgres_fqdn"></a> [postgres\_fqdn](#output\_postgres\_fqdn) | FQDN of the PostgreSQL Flexible Server. |
+| <a name="output_private_endpoints_subnet_id"></a> [private\_endpoints\_subnet\_id](#output\_private\_endpoints\_subnet\_id) | Private-endpoint subnet (private mode), or null. Useful for jump boxes or extra endpoints. |
 | <a name="output_resource_group_name"></a> [resource\_group\_name](#output\_resource\_group\_name) | Resource group containing the platform. |
 | <a name="output_techdocs_container"></a> [techdocs\_container](#output\_techdocs\_container) | Name of the TechDocs blob container. |
 | <a name="output_techdocs_storage_account"></a> [techdocs\_storage\_account](#output\_techdocs\_storage\_account) | Name of the TechDocs storage account. |
+| <a name="output_virtual_network_id"></a> [virtual\_network\_id](#output\_virtual\_network\_id) | Resource ID of the VNet (private mode), or null. |
 <!-- END_TF_DOCS -->

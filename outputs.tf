@@ -78,3 +78,13 @@ output "container_app_default_fqdn" {
   description = "Default FQDN of the Container App; point a custom domain CNAME here."
   value       = module.compute.default_fqdn
 }
+
+output "virtual_network_id" {
+  description = "Resource ID of the VNet (private mode), or null."
+  value       = try(module.network[0].vnet_id, null)
+}
+
+output "private_endpoints_subnet_id" {
+  description = "Private-endpoint subnet (private mode), or null. Useful for jump boxes or extra endpoints."
+  value       = try(module.network[0].private_endpoints_subnet_id, null)
+}

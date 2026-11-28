@@ -163,3 +163,36 @@ variable "app_secrets" {
     error_message = "app_secrets keys must be UPPER_SNAKE_CASE environment variable names."
   }
 }
+
+variable "network_mode" {
+  description = "`public`: public endpoints with RBAC and optional IP allow-lists (demo/dev). `private`: VNet, internal Container Apps environment, VNet-integrated Postgres and private endpoints for Key Vault, storage and ACR (enterprise)."
+  type        = string
+  default     = "public"
+
+  validation {
+    condition     = contains(["public", "private"], var.network_mode)
+    error_message = "network_mode must be public or private."
+  }
+}
+
+variable "vnet_address_space" {
+  description = "Private mode only: VNet address space. Subnets are carved from the first entry, which must be /22 or larger."
+  type        = list(string)
+  default     = ["10.60.0.0/16"]
+
+  validation {
+    condition     = length(var.vnet_address_space) > 0 && can(cidrhost(var.vnet_address_space[0], 0)) && try(tonumber(split("/", var.vnet_address_space[0])[1]) <= 22, false)
+    error_message = "vnet_address_space[0] must be a CIDR of /22 or larger."
+  }
+}
+
+variable "deployer_ip_ranges" {
+  description = "Private mode only: public IP ranges of the machine running Terraform, allowed through the Key Vault firewall so it can write secrets. Leave empty when Terraform runs inside (or peered to) the VNet."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for c in var.deployer_ip_ranges : can(cidrhost(c, 0))])
+    error_message = "Every deployer_ip_ranges entry must be a CIDR."
+  }
+}

@@ -136,3 +136,15 @@ variable "custom_domain" {
   })
   default = null
 }
+
+variable "private_dns_enabled" {
+  description = "Create a private DNS zone for the environment's default domain, linked to private_dns_vnet_id. Use with internal environments."
+  type        = bool
+  default     = false
+}
+
+variable "private_dns_vnet_id" {
+  description = "VNet to link the environment's private DNS zone to. Required when private_dns_enabled is true."
+  type        = string
+  default     = null
+}
