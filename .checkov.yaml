@@ -1,0 +1,8 @@
+# Checkov configuration. Each skip must carry a justification; prefer inline
+# `#checkov:skip=CKV_...:reason` comments on the resource where possible.
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-path:
+  - tests
